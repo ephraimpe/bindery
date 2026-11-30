@@ -23,21 +23,24 @@ var (
 	ErrTooLarge      = errors.New("the book's file is too large to email")
 )
 
-// Users, Deliveries, Requests and Files are the slices of the repositories the
-// service needs, so tests can supply small fakes.
+// Users is the slice of the user repository the service needs. It and the
+// interfaces below let tests supply small fakes.
 type Users interface {
 	GetByID(ctx context.Context, id int64) (*db.User, error)
 }
 
+// Deliveries records send attempts.
 type Deliveries interface {
 	Record(ctx context.Context, d *db.KindleDelivery) error
 	SentOnImport(ctx context.Context, userID, bookID int64) (bool, error)
 }
 
+// Requests finds who asked for a book.
 type Requests interface {
 	ApprovedBookRequesters(ctx context.Context, bookID int64) ([]int64, error)
 }
 
+// Files lists a book's files.
 type Files interface {
 	ListByBook(ctx context.Context, bookID int64) ([]models.BookFile, error)
 }
