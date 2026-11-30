@@ -93,6 +93,10 @@ type Config struct {
 	// suffixes, or CIDRs that always bypass the proxy (e.g. a Prowlarr reached by
 	// a public-looking hostname). BINDERY_OUTBOUND_PROXY_NO_PROXY.
 	OutboundProxyNoProxy string
+	// Bind is the address the HTTP server listens on (BINDERY_BIND, kindle
+	// fork). Empty means every interface, as upstream. Set 127.0.0.1 to reach
+	// Bindery only through a reverse proxy on the same machine.
+	Bind string
 }
 
 // Load reads configuration from environment variables with sensible defaults.
@@ -110,6 +114,7 @@ type Config struct {
 func Load() *Config {
 	return &Config{
 		Port:                     envOr("BINDERY_PORT", "8787"),
+		Bind:                     strings.TrimSpace(os.Getenv("BINDERY_BIND")),
 		DBPath:                   envOr("BINDERY_DB_PATH", defaultDBPath(runtime.GOOS, os.UserConfigDir)),
 		DataDir:                  envOr("BINDERY_DATA_DIR", defaultDataDir(runtime.GOOS, os.UserConfigDir)),
 		LogLevel:                 envOr("BINDERY_LOG_LEVEL", "info"),

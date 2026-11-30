@@ -1435,7 +1435,7 @@ func main() {
 		}
 	}
 
-	addr := ":" + cfg.Port
+	addr := listenAddr(cfg.Bind, cfg.Port)
 	slog.Info("listening", "addr", addr)
 	srv := &http.Server{
 		Addr:              addr,
