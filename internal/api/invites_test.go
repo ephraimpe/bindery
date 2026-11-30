@@ -211,7 +211,7 @@ func TestSetKindleAddressRules(t *testing.T) {
 		t.Fatalf("header injection: %d", rec.Code)
 	}
 	// The admin may set any address, with a warning.
-	rec := f.do(http.MethodPut, "/api/v1/auth/users/"+itoa(alice.ID)+"/kindle", `{"kindleEmail":"alice@gmail.com"}`, f.admin)
+	rec := f.do(http.MethodPut, "/api/v1/auth/users/"+strconv.FormatInt(alice.ID, 10)+"/kindle", `{"kindleEmail":"alice@gmail.com"}`, f.admin)
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "warning") {
 		t.Fatalf("admin override: %d %s", rec.Code, rec.Body)
 	}
@@ -257,4 +257,3 @@ func TestMailConfigNeverReturnsPassword(t *testing.T) {
 	}
 }
 
-func itoa(n int64) string { return strconv.FormatInt(n, 10) }
