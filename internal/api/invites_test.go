@@ -256,4 +256,3 @@ func TestMailConfigNeverReturnsPassword(t *testing.T) {
 		t.Fatalf("display-name sender accepted: %d", rec.Code)
 	}
 }
-
