@@ -86,7 +86,7 @@ vi.mock('react-i18next', () => ({
         'nav.queue': 'Queue', 'nav.history': 'History', 'nav.series': 'Series',
         'nav.calendar': 'Calendar', 'nav.discover': 'Discover', 'nav.settings': 'Settings',
         'nav.search': 'Search',
-        'nav.requesterLibrary': 'Library', 'nav.request': 'Request', 'nav.myRequests': 'My requests',
+        'nav.requesterLibrary': 'Library', 'nav.request': 'Request', 'nav.myRequests': 'My requests', 'nav.myKindle': 'My Kindle',
         'nav.requests': 'Requests', 'nav.users': 'Users',
         'nav.library': 'Library', 'nav.activity': 'Activity',
         'login.signOut': 'Sign out', 'login.signedInAs': 'Signed in as',
@@ -444,7 +444,7 @@ describe('Shell, requester role', () => {
     renderShell()
     const desktopNav = document.querySelector('nav.hidden.xl\\:flex')!
     const labels = Array.from(desktopNav.querySelectorAll('a')).map(l => l.textContent)
-    expect(labels).toEqual(['Library', 'Request', 'My requests'])
+    expect(labels).toEqual(['Library', 'Request', 'My requests', 'My Kindle'])
     expect(screen.queryByTitle('Settings')).not.toBeInTheDocument()
     expect(screen.queryByTitle('Search')).not.toBeInTheDocument()
   })
@@ -472,7 +472,7 @@ describe('Shell, requester role', () => {
     fireEvent.click(screen.getByRole('button', { name: /toggle menu/i }))
     const mobileNav = document.querySelector('div.xl\\:hidden > nav')!
     const links = Array.from(mobileNav.querySelectorAll('a')).map(l => l.textContent)
-    expect(links).toEqual(['Library', 'Request', 'My requests'])
+    expect(links).toEqual(['Library', 'Request', 'My requests', 'My Kindle'])
   })
 })
 
