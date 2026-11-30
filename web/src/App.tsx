@@ -38,6 +38,7 @@ function RoutedErrorBoundary({ children }: { children: ReactNode }) {
 
 const LoginPage = lazyWithReload(() => import('./pages/LoginPage'), './pages/LoginPage')
 const SetupPage = lazyWithReload(() => import('./pages/SetupPage'), './pages/SetupPage')
+const JoinPage = lazyWithReload(() => import('./pages/JoinPage'), './pages/JoinPage')
 const AuthorsPage = lazyWithReload(() => import('./pages/AuthorsPage'), './pages/AuthorsPage')
 const AuthorDetailPage = lazyWithReload(() => import('./pages/AuthorDetailPage'), './pages/AuthorDetailPage')
 const BooksPage = lazyWithReload(() => import('./pages/BooksPage'), './pages/BooksPage')
@@ -56,6 +57,8 @@ const SearchPage = lazyWithReload(() => import('./pages/SearchPage'), './pages/S
 const RequesterLibraryPage = lazyWithReload(() => import('./pages/requests/RequesterLibraryPage'), './pages/requests/RequesterLibraryPage')
 const RequestSearchPage = lazyWithReload(() => import('./pages/requests/RequestSearchPage'), './pages/requests/RequestSearchPage')
 const MyRequestsPage = lazyWithReload(() => import('./pages/requests/MyRequestsPage'), './pages/requests/MyRequestsPage')
+const MyKindlePage = lazyWithReload(() => import('./pages/requests/MyKindlePage'), './pages/requests/MyKindlePage')
+const KindleAdminPage = lazyWithReload(() => import('./pages/KindleAdminPage'), './pages/KindleAdminPage')
 const RequestsPage = lazyWithReload(() => import('./pages/requests/RequestsPage'), './pages/requests/RequestsPage')
 
 // The admin nav badge: pending requests, read once on load and again after
@@ -386,6 +389,7 @@ function Shell() {
             <Route path="/" element={<RequesterLibraryPage />} />
             <Route path="/request" element={<RequestSearchPage />} />
             <Route path="/my-requests" element={<MyRequestsPage />} />
+            <Route path="/kindle" element={<MyKindlePage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           ) : (
@@ -417,6 +421,7 @@ function Shell() {
             <Route path="/blocklist" element={<Navigate to="/settings?tab=blocklist" replace />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/settings/:tab" element={<SettingsTabRedirect />} />
+            <Route path="/kindle" element={isAdmin ? <KindleAdminPage /> : <MyKindlePage />} />
             {isAdmin && <Route path="/users" element={<UsersPage />} />}
             {isAdmin && <Route path="/requests" element={<RequestsPage />} />}
             <Route path="*" element={<NotFoundPage />} />
@@ -466,6 +471,14 @@ function App() {
                 element={
                   <PublicOnlyRoute mode="login">
                     <LoginPage />
+                  </PublicOnlyRoute>
+                }
+              />
+              <Route
+                path="/join"
+                element={
+                  <PublicOnlyRoute mode="login">
+                    <JoinPage />
                   </PublicOnlyRoute>
                 }
               />

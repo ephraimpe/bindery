@@ -2,7 +2,7 @@ import React, { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useConfirmDialog } from '../components/useConfirmDialog'
 import { api, ManagedUser, UserOwnedRows, UserDeletePlan } from '../api/client'
-import { ApiError } from '../api/core'
+import { ApiError, BINDERY_BASE } from '../api/core'
 import DeleteUserDialog from './DeleteUserDialog'
 import { useAuth } from '../auth/AuthContext'
 import type { UserRole } from '../auth/AuthContext'
@@ -233,7 +233,10 @@ export default function UsersPage() {
   return (
     <div className="space-y-8 max-w-2xl">
       {confirmDialog}
-      <h1 className="text-2xl font-bold">{t('users.title')}</h1>
+      <div className="flex items-baseline justify-between gap-4 flex-wrap">
+        <h1 className="text-2xl font-bold">{t('users.title')}</h1>
+        <a href={`${BINDERY_BASE}/kindle`} className="text-sm underline text-fg-muted hover:text-slate-900 dark:hover:text-white">{t('kindle.adminLink')}</a>
+      </div>
 
       {pendingDelete && (
         <DeleteUserDialog

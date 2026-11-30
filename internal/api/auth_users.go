@@ -71,6 +71,9 @@ type userResponse struct {
 	// AutoApproveEffective is what a request from this account actually gets
 	// today: its own value, or the system default when it has none.
 	AutoApproveEffective bool `json:"autoApproveEffective"`
+	// KindleEmail is the account's Send to Kindle address (kindle fork).
+	// The users list is admin only.
+	KindleEmail *string `json:"kindleEmail,omitempty"`
 }
 
 // toUserResponse shapes a user row. autoDefault is the system default,
@@ -90,6 +93,7 @@ func toUserResponse(u db.User, autoDefault bool) userResponse {
 		CreatedAt:            u.CreatedAt.Format("2006-01-02T15:04:05Z"),
 		AutoApproveRequests:  u.RequestsAutoApprove,
 		AutoApproveEffective: effective,
+		KindleEmail:          u.KindleEmail,
 	}
 }
 

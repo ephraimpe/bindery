@@ -30,6 +30,7 @@ const REQUESTER_NAV_KEYS: NavEntry[] = [
   { to: '/', key: 'requesterLibrary', end: true },
   { to: '/request', key: 'request' },
   { to: '/my-requests', key: 'myRequests' },
+  { to: '/kindle', key: 'myKindle' },
 ]
 
 // navGroupsFor is the top level nav for a role. Admins get Requests as a fourth

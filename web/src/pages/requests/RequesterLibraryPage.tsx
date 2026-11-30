@@ -6,6 +6,7 @@ import type { RequesterLibraryBook } from '../../api/client'
 import { mediaTypeLabel } from './requestLabels'
 import CoverImage from '../../components/CoverImage'
 import { primaryFill } from '../../components/buttons'
+import { SendToKindleButton } from '../../components/SendToKindleButton'
 
 const PAGE_SIZE = 60
 
@@ -88,6 +89,7 @@ export default function RequesterLibraryPage() {
                 ? b.formats.map(f => mediaTypeLabel(t, f)).join(', ')
                 : t('requests.library.notYetAvailable')}
             </div>
+            {b.formats.includes('ebook') && <SendToKindleButton bookId={b.id} className="mt-2" />}
           </li>
         ))}
       </ul>

@@ -28,6 +28,8 @@ export interface ManagedUser {
   autoApproveRequests: boolean | null
   // autoApproveEffective is what a request from this account gets today.
   autoApproveEffective?: boolean
+  // The account's Send to Kindle address (kindle fork).
+  kindleEmail?: string
 }
 
 export interface AuthConfig {

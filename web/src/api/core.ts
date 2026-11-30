@@ -13,7 +13,7 @@ const BASE = `${BINDERY_BASE}/api/v1`
 // Pages that render before the user is authenticated — reaching /auth/status
 // will 401 in enabled mode before setup, which is expected, and we must not
 // try to redirect to /login from the login/setup pages themselves.
-const PUBLIC_PATHS = new Set([`${BINDERY_BASE}/login`, `${BINDERY_BASE}/setup`])
+const PUBLIC_PATHS = new Set([`${BINDERY_BASE}/login`, `${BINDERY_BASE}/setup`, `${BINDERY_BASE}/join`])
 
 // CSRF double-submit token, fetched once on init and refreshed after login.
 // Held in this single module so request()/uploadFile() and the auth methods

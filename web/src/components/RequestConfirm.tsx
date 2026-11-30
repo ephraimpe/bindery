@@ -4,6 +4,8 @@ import { api } from '../api/client'
 import type { LibraryRequest, RequestKind } from '../api/client'
 import CoverImage from './CoverImage'
 import { primaryFill } from './buttons'
+import { ApiError } from '../api/core'
+import { SendToKindleButton } from './SendToKindleButton'
 
 // The confirm step a requester sees in place of the Add Author and Add Book
 // steps. A requester chooses only the format; the admin who approves chooses
@@ -31,6 +33,9 @@ export default function RequestConfirm({ kind, foreignId, title, subtitle, image
   const [mediaType, setMediaType] = useState(onlyFormat)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Set when the 409 says the book is already here and can be emailed to
+  // the requester's Kindle instead (kindle fork).
+  const [sendableBookId, setSendableBookId] = useState<number | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -45,6 +50,9 @@ export default function RequestConfirm({ kind, foreignId, title, subtitle, image
       onRequested(created)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : t('requests.confirm.failed'))
+      if (err instanceof ApiError && err.status === 409 && err.body.sendable === true && typeof err.body.bookId === 'number') {
+        setSendableBookId(err.body.bookId)
+      }
     } finally {
       setSending(false)
     }
@@ -82,6 +90,12 @@ export default function RequestConfirm({ kind, foreignId, title, subtitle, image
         {error && (
           <div role="alert" className="mt-3 px-3 py-2 bg-danger-subtle border border-danger-border rounded text-sm text-danger-strong">
             {error}
+          </div>
+        )}
+        {sendableBookId !== null && (
+          <div className="mt-3">
+            <p className="text-sm text-fg-muted mb-2">{t('kindle.alreadyHereSend')}</p>
+            <SendToKindleButton bookId={sendableBookId} />
           </div>
         )}
       </div>
