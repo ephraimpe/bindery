@@ -40,6 +40,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version: "1.26.11"
@@ -48,8 +49,17 @@ jobs:
         with:
           version: v2.11.4
           install-only: true
-      # Run directly so every finding is printed in the log.
-      - run: golangci-lint run --timeout=15m --concurrency 2 --output.text.path=stdout ./...
+      # Run directly so every finding is printed in the log. A full run peaks
+      # around 5.5 GB (upstream CLAUDE.md), which got the job killed here, so
+      # memory is capped as upstream recommends and only issues in the fork's
+      # own changes since upstream main are reported.
+      - name: golangci-lint (fork changes only)
+        env:
+          GOMEMLIMIT: 3GiB
+        run: |
+          git fetch --no-tags --depth=200 https://github.com/vavallee/bindery.git main
+          golangci-lint run --timeout=20m --concurrency 2 --output.text.path=stdout \
+            --new-from-merge-base=FETCH_HEAD ./...
 
   web:
     timeout-minutes: 30
