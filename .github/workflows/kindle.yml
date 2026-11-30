@@ -1,0 +1,118 @@
+# CI and releases for the kindle fork.
+#
+# Upstream's workflows push images, deploy and post to Discord on a v* tag, so
+# they are disabled on this fork. This one tests the kindle branch and, on a
+# kindle-v* tag, publishes a linux/arm64 binary with the web UI embedded.
+name: kindle
+
+on:
+  push:
+    branches: [kindle]
+    tags: ['kindle-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kindle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    timeout-minutes: 40
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.26.11"
+          cache: true
+      - run: go vet ./cmd/... ./internal/...
+      - run: go test -timeout=25m ./cmd/... ./internal/... ./tests/integration/... ./tests/security/...
+
+  lint:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.26.11"
+          cache: true
+      - uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          version: v2.11.4
+          args: --timeout=10m
+
+  web:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --prefix web
+      - run: npm run lint --prefix web
+      - run: npm run typecheck --prefix web
+      - run: npm test --prefix web
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/kindle-v')
+    needs: [go, web]
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version: "1.26.11"
+          cache: true
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the web UI
+        run: |
+          npm ci --prefix web
+          npm run build --prefix web
+          cp -r web/dist/* internal/webui/dist/
+      - name: Build linux/arm64 and linux/amd64
+        env:
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+        run: |
+          version="${TAG#kindle-v}"
+          date="$(git log -1 --format=%cI)"
+          for arch in arm64 amd64; do
+            out="dist/bindery_${version}_linux_${arch}"
+            mkdir -p "$out"
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath \
+              -ldflags "-s -w -X main.version=${version} -X main.commit=${SHA} -X main.date=${date}" \
+              -o "$out/bindery" ./cmd/bindery
+            cp LICENSE "$out/"
+            tar -C "$out" -czf "dist/bindery_${version}_linux_${arch}.tar.gz" bindery LICENSE
+          done
+          (cd dist && sha256sum ./*.tar.gz > checksums.txt)
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/*.tar.gz dist/checksums.txt \
+            --repo "${{ github.repository }}" --title "$TAG" \
+            --notes "Kindle fork build of $TAG. See the kindle branch for the changes on top of upstream Bindery."
