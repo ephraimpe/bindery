@@ -106,6 +106,18 @@ var requesterDeniedRoutes = []struct{ method, path string }{
 	{http.MethodPut, "/api/v1/auth/mode"},
 	{http.MethodPost, "/api/v1/auth/setup"},
 	{http.MethodPost, "/api/v1/auth/oidc/test-discovery"},
+	// Send to Kindle and invite administration (kindle fork).
+	{http.MethodGet, "/api/v1/kindle/mail"},
+	{http.MethodPut, "/api/v1/kindle/mail"},
+	{http.MethodPost, "/api/v1/kindle/mail/test"},
+	{http.MethodGet, "/api/v1/kindle/deliveries"},
+	{http.MethodPut, "/api/v1/auth/users/7/kindle"},
+	{http.MethodGet, "/api/v1/invites"},
+	{http.MethodPost, "/api/v1/invites"},
+	{http.MethodDelete, "/api/v1/invites/abcdefghijklmnop"},
+	{http.MethodPost, "/api/v1/auth/join"},
+	{http.MethodDelete, "/api/v1/auth/me/kindle"},
+	{http.MethodGet, "/api/v1/requests/library/7/send"},
 	// The admin half of the requests API.
 	{http.MethodGet, "/api/v1/requests/queue"},
 	{http.MethodGet, "/api/v1/requests/pending-count"},

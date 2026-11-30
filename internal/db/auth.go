@@ -38,6 +38,10 @@ type User struct {
 	// gave every account that already existed an explicit value, so only
 	// accounts created afterwards are nil.
 	RequestsAutoApprove *bool
+	// KindleEmail is the account's Send to Kindle address, or nil when it has
+	// none (migration 141, kindle fork). Books are emailed only to accounts
+	// that have one.
+	KindleEmail *string
 }
 
 func (u *User) IsAdmin() bool { return u.Role == auth.RoleAdmin }
@@ -65,13 +69,14 @@ func (r *UserRepo) LowestID(ctx context.Context) (int64, error) {
 }
 
 const userSelectCols = `id, username, password_hash, role, created_at, updated_at,
-	oidc_sub, oidc_issuer, email, display_name, session_epoch, requests_auto_approve_override`
+	oidc_sub, oidc_issuer, email, display_name, session_epoch, requests_auto_approve_override, kindle_email`
 
 func scanUser(row interface{ Scan(...any) error }) (*User, error) {
 	var u User
 	err := row.Scan(
 		&u.ID, &u.Username, &u.PasswordHash, &u.Role, &u.CreatedAt, &u.UpdatedAt,
 		&u.OIDCSub, &u.OIDCIssuer, &u.Email, &u.DisplayName, &u.SessionEpoch, &u.RequestsAutoApprove,
+		&u.KindleEmail,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil

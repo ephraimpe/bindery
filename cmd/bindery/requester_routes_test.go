@@ -26,6 +26,18 @@ type universalStub struct{}
 
 func (universalStub) h(w http.ResponseWriter) { w.WriteHeader(http.StatusNoContent) }
 
+func (s universalStub) GetMailConfig(w http.ResponseWriter, _ *http.Request)   { s.h(w) }
+func (s universalStub) SetMailConfig(w http.ResponseWriter, _ *http.Request)   { s.h(w) }
+func (s universalStub) TestMail(w http.ResponseWriter, _ *http.Request)        { s.h(w) }
+func (s universalStub) ListDeliveries(w http.ResponseWriter, _ *http.Request)  { s.h(w) }
+func (s universalStub) SetUserKindle(w http.ResponseWriter, _ *http.Request)   { s.h(w) }
+func (s universalStub) GetMyKindle(w http.ResponseWriter, _ *http.Request)     { s.h(w) }
+func (s universalStub) SetMyKindle(w http.ResponseWriter, _ *http.Request)     { s.h(w) }
+func (s universalStub) SendLibraryBook(w http.ResponseWriter, _ *http.Request) { s.h(w) }
+func (s universalStub) ListInvites(w http.ResponseWriter, _ *http.Request)     { s.h(w) }
+func (s universalStub) CreateInvite(w http.ResponseWriter, _ *http.Request)    { s.h(w) }
+func (s universalStub) RevokeInvite(w http.ResponseWriter, _ *http.Request)    { s.h(w) }
+
 func (s universalStub) List(w http.ResponseWriter, _ *http.Request)                { s.h(w) }
 func (s universalStub) Get(w http.ResponseWriter, _ *http.Request)                 { s.h(w) }
 func (s universalStub) Create(w http.ResponseWriter, _ *http.Request)              { s.h(w) }
@@ -108,6 +120,7 @@ func registerEnumerableRoutes(r chi.Router) {
 	registerMigrateRoutes(r, s)
 	registerRequestRoutes(r, s)
 	registerAdoptionRoutes(r, s)
+	registerKindleRoutes(r, s, s)
 }
 
 type requesterFixture struct {

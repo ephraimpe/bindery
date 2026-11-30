@@ -83,6 +83,13 @@ var RequesterAllowList = []RequesterRoute{
 	{Method: http.MethodPost, Pattern: "/api/v1/requests", Limit: LimitProvider},
 	{Method: http.MethodDelete, Pattern: "/api/v1/requests/{id}"},
 	{Method: http.MethodGet, Pattern: "/api/v1/requests/library"},
+
+	// Send to Kindle (kindle fork). The account's own address and sends, and
+	// emailing a library book to that address. A send reads a file and
+	// spends the install's mail quota, so it draws on the provider bucket.
+	{Method: http.MethodGet, Pattern: "/api/v1/auth/me/kindle"},
+	{Method: http.MethodPut, Pattern: "/api/v1/auth/me/kindle"},
+	{Method: http.MethodPost, Pattern: "/api/v1/requests/library/{id}/send", Limit: LimitProvider},
 }
 
 // requesterMatcher is built once, at package init, from RequesterAllowList

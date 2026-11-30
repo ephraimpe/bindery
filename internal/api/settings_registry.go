@@ -630,6 +630,33 @@ var settingDescriptors = []SettingDescriptor{
 		State:       SettingStateActive,
 	},
 
+	// Send to Kindle mail account (kindle fork).
+	{
+		Key: SettingMailSMTPHost, Type: SettingTypeString, Default: "smtp.gmail.com",
+		Description: "SMTP server that books are emailed to Kindles through. Written by the Kindle mail settings on the Users page.",
+		State:       SettingStateActive,
+	},
+	{
+		Key: SettingMailSMTPPort, Type: SettingTypeInt, Default: "587", Min: "1", Max: "65535",
+		Description: "SMTP port: 587 for STARTTLS, 465 for TLS.",
+		State:       SettingStateActive,
+	},
+	{
+		Key: SettingMailSMTPUser, Type: SettingTypeString, Default: "",
+		Description: "SMTP username, usually the sending email address.",
+		State:       SettingStateActive,
+	},
+	{
+		Key: SettingMailSMTPPassword, Type: SettingTypeString, Default: "",
+		Description: "SMTP password (a Gmail app password). Written by the Kindle mail settings, never returned.",
+		State:       SettingStateActive,
+	},
+	{
+		Key: SettingMailFrom, Type: SettingTypeString, Default: "",
+		Description: "Address books are sent from. Every reader must add it to the approved senders on their Amazon account.",
+		State:       SettingStateActive,
+	},
+
 	// Google Books.
 	{
 		Key: SettingGoogleBooksAPIKey, Type: SettingTypeString, Default: "",

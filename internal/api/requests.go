@@ -139,6 +139,9 @@ type RequestHandler struct {
 	ownerNotifies *ownerBudget
 	// activeRenewers counts running claim renewal goroutines.
 	activeRenewers atomic.Int32
+	// kindle, when set, lets a 409 for a book already in the library offer
+	// Send to my Kindle (kindle fork, K3).
+	kindle kindleSendable
 }
 
 // requestNotifyWindow is how long a requestCreated for one (owner, kind,
@@ -601,7 +604,7 @@ func (h *RequestHandler) Create(w http.ResponseWriter, r *http.Request) {
 		writeServerError(w, r, err)
 		return
 	} else if msg != "" {
-		writeErr(w, http.StatusConflict, msg)
+		h.writeAlreadyInLibrary(ctx, w, body.Kind, body.ForeignID, msg)
 		return
 	}
 
@@ -634,7 +637,7 @@ func (h *RequestHandler) Create(w http.ResponseWriter, r *http.Request) {
 			writeServerError(w, r, err)
 			return
 		} else if msg != "" {
-			writeErr(w, http.StatusConflict, msg)
+			h.writeAlreadyInLibrary(ctx, w, req.Kind, req.resolvedID, msg)
 			return
 		}
 	}

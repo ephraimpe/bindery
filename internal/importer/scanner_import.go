@@ -1365,6 +1365,10 @@ func (s *Scanner) tryImportInternal(ctx context.Context, dl *models.Download, do
 			s.notify(ctx, notifierEventUpgrade, withContentCheckPayload(payload, contentCheck))
 		} else {
 			s.notify(ctx, notifierEventBookImported, withContentCheckPayload(importedPayload(book, dl, models.MediaTypeEbook, "", nil), contentCheck))
+			// Send to Kindle (kindle fork, K2). Upgrades do not send again.
+			if s.kindle != nil && book != nil {
+				s.kindle.OnImport(ctx, book, importedDestPaths)
+			}
 		}
 
 		// For "move" mode bindery has no further use for the source files. The

@@ -36,6 +36,7 @@ import (
 	"github.com/vavallee/bindery/internal/importer"
 	"github.com/vavallee/bindery/internal/indexer"
 	"github.com/vavallee/bindery/internal/jobs"
+	"github.com/vavallee/bindery/internal/kindle"
 	"github.com/vavallee/bindery/internal/logbuf"
 	"github.com/vavallee/bindery/internal/metadata"
 	"github.com/vavallee/bindery/internal/metadata/dnb"
@@ -402,6 +403,15 @@ func main() {
 	}
 	grimmoryPusher := grimmory.NewPusher(grimmoryLoadPushCfg, grimmoryPushRepo)
 	importScanner.WithGrimmory(grimmoryPusher)
+	// Send to Kindle (kindle fork, K2): every first import of an ebook is
+	// emailed to the accounts that requested it. Mail settings are read
+	// live, so saving them takes effect without a restart.
+	kindleDeliveryRepo := db.NewKindleDeliveryRepo(database)
+	kindleSvc := kindle.NewService(appCtx,
+		func() kindle.Config { return api.LoadMailConfig(settingsRepo) },
+		kindle.SMTPSender{}, userRepo, kindleDeliveryRepo, db.NewRequestRepo(database), db.NewBookFileRepo(database))
+	importScanner.WithKindle(kindleSvc)
+	api.LogKindleSetup(settingsRepo)
 	// The library scan leaves the download folders out when a client saves
 	// inside a library root.
 	wireScanDownloadDirs(importScanner, cfg)
@@ -891,7 +901,10 @@ func main() {
 	).WithTransport(func() calibre.Transport { return api.LoadCalibreTransport(appCtx, settingsRepo) })
 	// Requester requests: approval adds through authorHandler's add cores.
 	requestHandler := api.NewRequestHandler(db.NewRequestRepo(database), bookRepo, authorRepo, settingsRepo, userRepo, metaAgg, authorHandler).
-		WithNotifier(notif)
+		WithNotifier(notif).
+		WithKindle(kindleSvc)
+	kindleHandler := api.NewKindleHandler(settingsRepo, userRepo, bookRepo, kindleDeliveryRepo, kindleSvc)
+	inviteHandler := api.NewInviteHandler(db.NewInviteRepo(database), userRepo, settingsRepo, authHandler)
 	recHandler := api.NewRecommendationHandler(recRepo, recEngine, authorRepo, bookRepo, sched).
 		WithFinder(seriesRepo, importScanner).
 		WithEditionHydration(editionRepo, metaAgg).
@@ -1013,6 +1026,9 @@ func main() {
 		r.Post("/auth/login", authHandler.Login)
 		r.Post("/auth/logout", authHandler.Logout)
 		r.Post("/auth/setup", authHandler.Setup)
+		// Invite sign up (kindle fork, K4), public like setup.
+		r.Get("/auth/invite/{code}", inviteHandler.CheckInvite)
+		r.Post("/auth/join", inviteHandler.Join)
 		r.Get("/auth/config", authHandler.GetConfig)
 		r.Post("/auth/password", authHandler.ChangePassword)
 		// OIDC — login/callback are unauthenticated; provider management requires auth.
@@ -1032,6 +1048,7 @@ func main() {
 			r.Put("/auth/mode", authHandler.SetMode)
 		})
 		registerUserAdminRoutes(r, userMgmtHandler)
+		registerKindleRoutes(r, kindleHandler, inviteHandler)
 
 		// Metadata search
 		r.Get("/search/author", searchHandler.SearchAuthors)

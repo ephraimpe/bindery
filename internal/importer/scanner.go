@@ -207,6 +207,10 @@ type Scanner struct {
 	// when set, is where that is reported. Nil clientHealth reports nothing.
 	contentBreaker contentFailureBreaker
 	clientHealth   *downloader.HealthStore
+
+	// kindle emails a first import to the accounts that requested the book
+	// (kindle fork). Nil disables it.
+	kindle kindleNotifier
 }
 
 // NewScanner creates an import scanner. downloadPathRemap is an optional
@@ -404,6 +408,19 @@ func (s *Scanner) WithCalibreDeliveries(mode func() calibre.Mode, q calibreDeliv
 // failure never blocks or fails the underlying import.
 func (s *Scanner) WithGrimmory(p grimmoryPusher) *Scanner {
 	s.grimmory = p
+	return s
+}
+
+// kindleNotifier emails a just-imported ebook to its requesters' Kindles.
+// OnImport must return at once and do its work in the background.
+type kindleNotifier interface {
+	OnImport(ctx context.Context, book *models.Book, paths []string)
+}
+
+// WithKindle attaches Send to Kindle delivery (kindle fork, K2). Delivery is
+// best effort: a failure is logged and recorded, never failing the import.
+func (s *Scanner) WithKindle(k kindleNotifier) *Scanner {
+	s.kindle = k
 	return s
 }
 

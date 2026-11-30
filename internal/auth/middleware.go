@@ -402,9 +402,19 @@ func AllowUnauthPath(method, path string) bool {
 		"/api/v1/auth/setup",
 		"/api/v1/auth/csrf":
 		return true
+	case "/api/v1/auth/join":
+		// Invite sign up (kindle fork): POST only, rate limited per address
+		// and content type checked by the handler, like setup.
+		return method == http.MethodPost
 	case "/api/v1/auth/oidc/providers":
 		// Only the read path is public; mutations are admin-only.
 		return method == http.MethodGet || method == http.MethodHead
+	}
+	// The invite check (kindle fork) is a single segment code under
+	// /api/v1/auth/invite/, GET or HEAD only.
+	if code, ok := strings.CutPrefix(path, "/api/v1/auth/invite/"); ok {
+		return (method == http.MethodGet || method == http.MethodHead) &&
+			code != "" && !strings.ContainsAny(code, "/%\\")
 	}
 	// OIDC login + callback paths are public — the IdP redirect happens before
 	// the user holds a Bindery session.
